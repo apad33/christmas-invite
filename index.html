@@ -282,9 +282,7 @@
         <span class="text-base sm:text-lg">✦</span>
         <span class="font-serif-en tracking-[0.2em] text-xs sm:text-sm uppercase font-semibold">Holiday Invitation</span>
       </div>
-      <span id="syncStatusBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#3B0811]/70 text-[#F3E5AB]/80 border border-[#D4AF37]/30">
-        연결 중...
-      </span>
+      <span id="syncStatusBadge" class="inline-block w-2 h-2 rounded-full bg-[#F3E5AB]/40" title="연결 중..."></span>
     </div>
 
     <nav id="adminNav" class="hidden w-full sm:w-auto items-center justify-between sm:justify-end gap-1 bg-[#3B0811]/90 backdrop-blur-md p-1.5 rounded-2xl sm:rounded-full border border-[#D4AF37]/45 shadow-lg overflow-x-auto">
@@ -781,10 +779,13 @@
     function updateSyncBadge(text, ok = true) {
       const badge = document.getElementById('syncStatusBadge');
       if (!badge) return;
-      badge.textContent = text;
+      /* 글씨 없이 작은 점만 표시: 초록 = 정상, 붉은색 = 연결 문제 (길게 누르면/마우스를 올리면 설명) */
+      badge.textContent = '';
+      badge.title = text;
+      badge.setAttribute('aria-label', text);
       badge.className = ok
-        ? 'text-[11px] px-2.5 py-0.5 rounded-full bg-[#2D5A3C]/80 text-[#E8F5E9] border border-[#D4AF37]/35'
-        : 'text-[11px] px-2.5 py-0.5 rounded-full bg-[#3B0811]/80 text-[#F3E5AB]/80 border border-[#D4AF37]/30';
+        ? 'inline-block w-2 h-2 rounded-full bg-[#5CD68A] shadow-[0_0_6px_rgba(92,214,138,0.8)]'
+        : 'inline-block w-2 h-2 rounded-full bg-[#E5484D] shadow-[0_0_6px_rgba(229,72,77,0.8)]';
     }
 
     /* 실시간 초대장 일정 구독 (모든 접속자 실시간 반영) */

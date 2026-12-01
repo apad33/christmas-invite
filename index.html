@@ -47,6 +47,12 @@
       font-family: 'Cormorant Garamond', serif;
     }
 
+    /* 제목이 두 줄이 될 때 한 단어만 덩그러니 남지 않도록 양쪽 길이를 맞춰 줄바꿈 */
+    #dispTitle, #previewTitle {
+      text-wrap: balance;
+      white-space: pre-line; /* 제목에 직접 입력한 줄바꿈을 그대로 표시 */
+    }
+
     /* 눈송이 애니메이션 */
     .snowflake {
       position: fixed;
@@ -427,7 +433,7 @@
             </div>
 
             <div>
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#8B1E2F] block mb-2">세부 프로그램</span>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#8B1E2F] block mb-2">세부 프로그램 (예정)</span>
               <ul id="dispProgramList" class="space-y-2 text-[13px] sm:text-sm text-[#3E2723]"></ul>
             </div>
 
@@ -521,9 +527,9 @@
 
         <form id="editForm" onsubmit="saveEventConfig(event)" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-[#4A0B16] mb-1">행사 제목</label>
-            <input id="editTitle" type="text" required
-              class="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#D7C9B8] bg-white text-base sm:text-sm" />
+            <label class="block text-xs font-semibold text-[#4A0B16] mb-1">행사 제목 (Enter로 줄바꿈 가능)</label>
+            <textarea id="editTitle" rows="2" required
+              class="w-full px-3.5 py-2.5 rounded-lg border border-[#D7C9B8] bg-white text-base sm:text-sm resize-none"></textarea>
           </div>
 
           <div>
@@ -1321,7 +1327,7 @@
     }
 
     function copyInviteNotice() {
-      const text = `[${eventConfig.title}]\n• 일시: ${eventConfig.dateText}\n• 장소: ${eventConfig.locationText}\n• 회신 마감: ${eventConfig.deadline}\n\n초대장 페이지에서 참석 여부를 회신해 주세요!`;
+      const text = `[${String(eventConfig.title).replace(/\n/g, ' ')}]\n• 일시: ${eventConfig.dateText}\n• 장소: ${eventConfig.locationText}\n• 회신 마감: ${eventConfig.deadline}\n\n초대장 페이지에서 참석 여부를 회신해 주세요!`;
       navigator.clipboard.writeText(text).then(() => {
         showToast('사내 메신저 공유용 공지 문구가 복사되었습니다.');
       });

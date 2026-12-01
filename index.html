@@ -707,9 +707,38 @@
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-[90vw] text-center px-5 py-2.5 rounded-full bg-[#3B0811] text-[#F3E5AB] border border-[#D4AF37] text-xs sm:text-sm shadow-xl"></div>
 
   <!-- Firebase SDK (Compat v10) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <!-- 한 경로가 막혀 있어도 다른 경로로 자동 재시도 -->
+  <script>
+    (function () {
+      const libs = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-database-compat.js'];
+      const bases = [
+        'https://www.gstatic.com/firebasejs/10.12.2/',
+        'https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/',
+        'https://cdn.jsdelivr.net/npm/firebase@10.12.2/'
+      ];
+      function load(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = () => reject(new Error(src));
+          document.head.appendChild(s);
+        });
+      }
+      window.firebaseReady = (async () => {
+        for (const base of bases) {
+          try {
+            for (const lib of libs) {
+              if (lib.includes('auth') && !(window.firebase && firebase.app)) throw new Error('app missing');
+              await load(base + lib);
+            }
+            if (window.firebase && firebase.auth && firebase.database) return true;
+          } catch (e) { console.warn('Firebase 로드 실패, 다음 경로 시도:', base); }
+        }
+        return false;
+      })();
+    })();
+  </script>
 
   <script>
     const firebaseConfig = {
@@ -722,9 +751,8 @@
       appId: "1:675371427277:web:dc92562a0f5df3ab5e1084"
     };
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.database();
+    let auth = null;
+    let db = null;
 
     const DEFAULT_CONFIG = {
       title: '2026 본부 송년 & 크리스마스 파티',
@@ -919,6 +947,10 @@
     /* RSVP 실시간 제출 (일반 사용자는 쓰기만 수행) */
     async function submitRsvp(e) {
       e.preventDefault();
+      if (!db) {
+        showToast('서버에 연결되지 않았습니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
       const attendance = document.querySelector('input[name="attendance"]:checked').value;
       const team = document.getElementById('inputTeam').value.trim();
       const name = document.getElementById('inputName').value.trim();
@@ -1331,13 +1363,23 @@
     }
 
     /* 초기화: 일반 방문자는 익명 로그인 없이 공개 데이터만 구독 */
-    auth.signOut().catch(() => {});
     initSnow();
     renderInvitation();
-    initRealtimeConfig();
-    if (new URLSearchParams(window.location.search).has('admin')) {
-      openAuthModal('admin');
-    }
+    window.firebaseReady.then((ok) => {
+      if (!ok) {
+        updateSyncBadge('연결 실패 · 네트워크 확인', false);
+        showToast('서버 라이브러리를 불러오지 못했습니다. 네트워크(사내망·차단 프로그램)를 확인해 주세요.');
+        return;
+      }
+      firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+      db = firebase.database();
+      auth.signOut().catch(() => {});
+      initRealtimeConfig();
+      if (new URLSearchParams(window.location.search).has('admin')) {
+        openAuthModal('admin');
+      }
+    });
   </script>
 </body>
 </html>

@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>본부 크리스마스 행사 초대장 & 참석 회신</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+KR:wght@400;500;600;700&family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --crimson-dark: #4A0B16;
+      --crimson-main: #6E1423;
+      --crimson-rich: #8B1E2F;
+      --cream-bg: #FAF6F0;
+      --cream-card: #FFFDF9;
+      --gold-main: #D4AF37;
+      --gold-soft: #C5A059;
+      --gold-light: #F3E5AB;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 20%, #8B1E2F 0%, #540D19 65%, #380710 100%);
+      min-height: 100vh;
+      color: #2C1810;
+      overflow-x: hidden;
+    }
+
+    .font-serif-kr {
+      font-family: 'Noto Serif KR', serif;
+    }
+
+    .font-serif-en {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* 눈송이 애니메이션 */
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      color: rgba(255, 250, 240, 0.55);
+      user-select: none;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); }
+      100% { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    /* 편지봉투 스테이지 */
+    .envelope-stage {
+      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-stage.fading-out {
+      opacity: 0;
+      transform: scale(1.03) translateY(-14px);
+      pointer-events: none;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      height: 340px;
+      margin: 0 auto;
+      cursor: pointer;
+    }
+
+    /* 1. 봉투 뒷판 (z-index: 1) */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #540D19, #3D0811);
+      border-radius: 14px;
+      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(0, 0, 0, 0.4);
+      z-index: 1;
+    }
+
+    /* 2. 금박 패턴 내피 (z-index: 2) */
+    .envelope-liner {
+      position: absolute;
+      top: 4px;
+      left: 8px;
+      right: 8px;
+      height: 185px;
+      background: radial-gradient(circle at 50% 25%, #F9ECC2 0%, #D4AF37 58%, #9E7426 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 96%);
+      opacity: 0.95;
+      z-index: 2;
+    }
+
+    /* 3. 꺼내지는 편지지 (z-index: 3 -> 포켓(4,5) 뒤에서 위로 미끄러져 나옴) */
+    .letter-sheet {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 18px;
+      height: 280px;
+      background: linear-gradient(180deg, #FFFDF9 0%, #F7EFE2 100%);
+      border-radius: 10px;
+      border: 1px solid #D4AF37;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      padding: 26px 22px;
+      text-align: center;
+      z-index: 3;
+      will-change: transform;
+      transform: translate3d(0, 0, 0) scale(0.98);
+      transition: transform 1.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 1.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-sheet.pull-out {
+      transform: translate3d(0, -175px, 0) scale(1.02);
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    /* 4. 봉투 앞면 좌/우 삼각형 포켓 (z-index: 4) */
+    .envelope-pocket-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #7A1626 0%, #5E101D 100%);
+      clip-path: polygon(0 0, 52% 54%, 0 100%);
+      border-radius: 14px 0 0 14px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .envelope-pocket-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #7A1626 0%, #5E101D 100%);
+      clip-path: polygon(100% 0, 48% 54%, 100% 100%);
+      border-radius: 0 14px 14px 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* 5. 봉투 앞면 하단 삼각형 포켓 (z-index: 5) */
+    .envelope-pocket-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #681220 0%, #851B2C 100%);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      border-radius: 0 0 14px 14px;
+      border-bottom: 1.5px solid rgba(212, 175, 55, 0.5);
+      box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.25);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* 6. 봉투 상단 덮개 (열리기 전 z-index: 6 -> 열린 후 z-index: 2로 편지지 뒤로 깔끔하게 이동) */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 195px;
+      background: linear-gradient(180deg, #8E1F31 0%, #681220 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      will-change: transform, filter;
+      transform: perspective(1200px) rotateX(0deg);
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), filter 1.15s ease;
+      z-index: 6;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
+      pointer-events: none;
+    }
+
+    .envelope-flap.open {
+      transform: perspective(1200px) rotateX(180deg);
+      filter: drop-shadow(0 -2px 6px rgba(0, 0, 0, 0.2));
+    }
+
+    .envelope-flap.behind-letter {
+      z-index: 2;
+    }
+
+    /* 7. 금박 왁스 실링 (z-index: 7) */
+    .wax-seal {
+      position: absolute;
+      top: 150px;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #FFF1B8 0%, #E2BE53 42%, #B5892E 85%, #8C6518 100%);
+      box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.45),
+        inset 0 2px 5px rgba(255, 255, 255, 0.75),
+        inset 0 -4px 8px rgba(92, 62, 10, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 7;
+      will-change: transform, opacity;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-wrapper:hover .wax-seal:not(.broken) {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    .wax-seal.broken {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.12);
+      pointer-events: none;
+    }
+
+    /* 초대장 메인 카드 등장 */
+    .invitation-reveal {
+      opacity: 0;
+      transform: translateY(24px) scale(0.98);
+      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .invitation-reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* 금박 이중 프레임 */
+    .gold-frame {
+      border: 1.5px solid #C5A059;
+      box-shadow: 0 25px 55px rgba(25, 4, 8, 0.55);
+      position: relative;
+    }
+
+    .gold-frame::after {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(197, 160, 89, 0.45);
+      pointer-events: none;
+      border-radius: inherit;
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-[#8B1E2F] selection:text-white">
+  <!-- 눈송이 컨테이너 -->
+  <div id="snowContainer" aria-hidden="true"></div>
+
+  <!-- 상단 내비게이션 (일반 사용자에게는 숨김, 관리자 인증 시에만 메뉴 노출) -->
+  <header class="relative z-20 max-w-4xl mx-auto px-4 pt-5 pb-3 flex flex-wrap items-center justify-between gap-3">
+    <div onclick="handleHiddenAdminTrigger()" class="flex items-center gap-2.5 text-[#F3E5AB] select-none cursor-default">
+      <span class="text-lg">✦</span>
+      <span class="font-serif-en tracking-[0.22em] text-xs sm:text-sm uppercase font-semibold">Holiday Invitation</span>
+    </div>
+
+    <nav id="adminNav" class="hidden items-center gap-1.5 sm:gap-2 bg-[#3B0811]/85 backdrop-blur-md p-1.5 rounded-full border border-[#D4AF37]/45 shadow-lg">
+      <button id="tabInvite" onclick="switchTab('invite')"
+        class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-[#D4AF37] text-[#3B0811] shadow">
+        초대장 & 회신
+      </button>
+      <button id="tabEdit" onclick="switchTab('edit')"
+        class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-[#F3E5AB]/90 hover:text-white">
+        일정 편집
+      </button>
+      <button id="tabAdmin" onclick="switchTab('admin')"
+        class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-[#F3E5AB]/90 hover:text-white">
+        신청자 현황
+      </button>
+      <button onclick="lockAdmin()"
+        class="px-3 py-1.5 rounded-full text-xs font-medium text-[#F3E5AB]/75 hover:text-white border-l border-[#D4AF37]/25 pl-2.5">
+        잠금
+      </button>
+    </nav>
+  </header>
+
+  <main class="relative z-10 max-w-4xl mx-auto px-4 pb-16 pt-2">
+    <!-- ==================== 1. 초대장 & 회신 탭 ==================== -->
+    <section id="viewInvite">
+      <!-- 1-A. 편지봉투 스테이지 -->
+      <div id="envelopeStage" class="envelope-stage py-12 sm:py-16 flex flex-col items-center justify-center">
+        <p class="text-[#F3E5AB] font-serif-kr text-sm sm:text-base tracking-wider mb-8 opacity-90 text-center">
+          본부 구성원분들께 도착한 크리스마스 초대장입니다
+        </p>
+
+        <div id="envelopeWrapper" class="envelope-wrapper" onclick="openEnvelope()">
+          <div class="envelope-back"></div>
+          <div class="envelope-liner"></div>
+
+          <!-- 봉투 안 편지지 미리보기 -->
+          <div id="letterSheet" class="letter-sheet flex flex-col justify-between">
+            <div>
+              <p class="font-serif-en text-xs tracking-[0.28em] text-[#8B1E2F] uppercase font-semibold">Merry Christmas</p>
+              <div class="w-10 h-[1px] bg-[#C5A059] mx-auto my-2.5"></div>
+              <h2 id="previewTitle" class="font-serif-kr text-lg sm:text-xl font-bold text-[#4A0B16] leading-snug">
+                2026 본부 송년 & 크리스마스 파티
+              </h2>
+            </div>
+            <div class="text-xs text-[#6E473B] space-y-1">
+              <p id="previewDate">일시: 추후 공지 (일정 조율 후 확정)</p>
+              <p id="previewLocation">장소: 추후 안내 예정</p>
+            </div>
+            <p class="text-[11px] text-[#8B1E2F] font-medium">초대장을 펼치는 중...</p>
+          </div>
+
+          <div class="envelope-pocket-left"></div>
+          <div class="envelope-pocket-right"></div>
+          <div class="envelope-pocket-bottom"></div>
+          <div id="envelopeFlap" class="envelope-flap"></div>
+
+          <!-- 금박 왁스 실링 -->
+          <div id="waxSeal" class="wax-seal" title="클릭하여 봉투 열기">
+            <div class="w-[62px] h-[62px] rounded-full border border-[#7A5512]/50 flex items-center justify-center text-[#4A0B16]">
+              <span class="font-serif-en text-sm tracking-[0.2em] font-bold">OPEN</span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="openEnvelope()"
+          class="mt-8 px-6 py-2.5 rounded-full bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 text-[#F3E5AB] border border-[#D4AF37]/50 text-xs sm:text-sm tracking-wide transition">
+          금박 실링을 눌러 초대장 개봉하기 ✦
+        </button>
+      </div>
+
+      <!-- 1-B. 펼쳐진 초대장 & RSVP 회신 카드 -->
+      <div id="invitationCardWrapper" class="hidden invitation-reveal max-w-2xl mx-auto">
+        <div class="flex justify-end mb-3">
+          <button onclick="closeEnvelope()"
+            class="text-xs text-[#F3E5AB]/85 hover:text-white bg-[#3B0811]/60 hover:bg-[#3B0811]/90 px-3.5 py-1.5 rounded-full border border-[#D4AF37]/30 transition">
+            ✉ 봉투 다시 닫기
+          </button>
+        </div>
+
+        <div class="bg-[#FAF6F0] rounded-2xl gold-frame p-6 sm:p-11">
+          <!-- 상단 홀리데이 엠블럼 -->
+          <div class="text-center mb-7">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#6E1423] border-2 border-[#D4AF37] shadow-md mb-4">
+              <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="28" stroke="#D4AF37" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <path d="M32 14C28 21 21 24 21 24C21 24 28 27 32 34C36 27 43 24 43 24C43 24 36 21 32 14Z" fill="#2D5A3C"/>
+                <circle cx="32" cy="35" r="3.5" fill="#D93848"/>
+                <circle cx="27.5" cy="38.5" r="3" fill="#B81D2D"/>
+                <circle cx="36.5" cy="38.5" r="3" fill="#B81D2D"/>
+                <path d="M24 46C28 43 36 43 40 46" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p class="font-serif-en text-xs sm:text-sm tracking-[0.3em] text-[#8B1E2F] uppercase font-semibold">
+              Season's Greetings & Invitation
+            </p>
+            <h1 id="dispTitle" class="font-serif-kr text-2xl sm:text-3xl font-bold text-[#4A0B16] mt-2 leading-snug">
+              2026 본부 송년 & 크리스마스 파티
+            </h1>
+            <div class="flex items-center justify-center gap-3 my-4">
+              <span class="h-[1px] w-14 bg-gradient-to-r from-transparent to-[#C5A059]"></span>
+              <span class="text-[#C5A059] text-sm">✦</span>
+              <span class="h-[1px] w-14 bg-gradient-to-l from-transparent to-[#C5A059]"></span>
+            </div>
+            <p id="dispMessage" class="font-serif-kr text-sm sm:text-base text-[#4E342E] leading-relaxed whitespace-pre-line">
+              한 해 동안 수고 많으셨던 본부 구성원 여러분을 모시고
+              따뜻한 연말과 크리스마스의 즐거움을 함께 나누고자 합니다.
+              세부 일정은 여러분의 회신을 바탕으로 최종 확정될 예정이오니
+              편하게 참석 여부를 알려주세요.
+            </p>
+          </div>
+
+          <!-- 행사 안내 박스 -->
+          <div class="bg-[#FFFDF9] rounded-xl border border-[#C5A059]/45 p-5 sm:p-6 mb-7 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-3 border-b border-[#EFE6D8]">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#8B1E2F]">일시 (Date & Time)</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="dispDate" class="font-serif-kr text-sm sm:text-base font-semibold text-[#2C1810]">
+                  추후 공지 (12월 중 조율 예정)
+                </span>
+                <span id="badgeDateTbd" class="text-[11px] px-2 py-0.5 rounded-full bg-[#8B1E2F]/10 text-[#8B1E2F] font-medium border border-[#8B1E2F]/25">
+                  추후 확정(TBD)
+                </span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-3 border-b border-[#EFE6D8]">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#8B1E2F]">장소 (Venue)</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="dispLocation" class="font-serif-kr text-sm sm:text-base font-semibold text-[#2C1810]">
+                  추후 안내 예정
+                </span>
+                <span id="badgeLocTbd" class="text-[11px] px-2 py-0.5 rounded-full bg-[#8B1E2F]/10 text-[#8B1E2F] font-medium border border-[#8B1E2F]/25">
+                  추후 확정(TBD)
+                </span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-3 border-b border-[#EFE6D8]">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#8B1E2F]">드레스코드 / 준비물</span>
+              <span id="dispDress" class="font-serif-kr text-sm text-[#3E2723]">
+                레드 또는 그린 포인트 아이템 (선택)
+              </span>
+            </div>
+
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#8B1E2F] block mb-2.5">세부 프로그램 (예정)</span>
+              <ul id="dispProgramList" class="space-y-2 text-sm text-[#3E2723]"></ul>
+            </div>
+
+            <div class="pt-2 text-right">
+              <span class="text-xs text-[#795548]">회신 마감: <strong id="dispDeadline" class="text-[#8B1E2F]">추후 별도 안내 시까지</strong></span>
+            </div>
+          </div>
+
+          <!-- 참석 여부 회신(RSVP) 폼 -->
+          <div class="bg-white rounded-xl border border-[#C5A059]/60 p-5 sm:p-7 shadow-sm">
+            <div class="text-center mb-5">
+              <h2 class="font-serif-kr text-lg sm:text-xl font-bold text-[#4A0B16]">참석 여부 회신 (RSVP)</h2>
+              <p class="text-xs text-[#795548] mt-1">동일한 팀명과 성함으로 다시 제출하시면 기존 응답이 수정됩니다.</p>
+            </div>
+
+            <form id="rsvpForm" onsubmit="submitRsvp(event)" class="space-y-4">
+              <!-- 참석 / 불참 라디오 버튼 -->
+              <div>
+                <label class="block text-xs font-semibold text-[#4A0B16] mb-2">참석 여부 *</label>
+                <div class="grid grid-cols-2 gap-3">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="attendance" value="참석" class="peer sr-only" checked>
+                    <div class="py-3 px-3 rounded-xl border-2 border-[#E6DCD0] peer-checked:border-[#8B1E2F] peer-checked:bg-[#8B1E2F] peer-checked:text-white text-center text-sm font-semibold text-[#4E342E] transition">
+                      참석합니다
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="attendance" value="불참" class="peer sr-only">
+                    <div class="py-3 px-3 rounded-xl border-2 border-[#E6DCD0] peer-checked:border-[#5D4037] peer-checked:bg-[#5D4037] peer-checked:text-white text-center text-sm font-semibold text-[#4E342E] transition">
+                      아쉽지만 불참합니다
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="inputTeam" class="block text-xs font-semibold text-[#4A0B16] mb-1.5">팀명 *</label>
+                  <input id="inputTeam" type="text" required
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-[#D7C9B8] bg-[#FAF6F0]/60 focus:bg-white focus:outline-none focus:border-[#8B1E2F] text-sm" />
+                </div>
+                <div>
+                  <label for="inputName" class="block text-xs font-semibold text-[#4A0B16] mb-1.5">성함 *</label>
+                  <input id="inputName" type="text" required
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-[#D7C9B8] bg-[#FAF6F0]/60 focus:bg-white focus:outline-none focus:border-[#8B1E2F] text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label for="inputNote" class="block text-xs font-semibold text-[#4A0B16] mb-1.5">하고싶은말 (선택)</label>
+                <textarea id="inputNote" rows="2"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-[#D7C9B8] bg-[#FAF6F0]/60 focus:bg-white focus:outline-none focus:border-[#8B1E2F] text-sm resize-none"></textarea>
+              </div>
+
+              <button type="submit"
+                class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#6E1423] via-[#8B1E2F] to-[#6E1423] hover:brightness-110 text-[#FFFDF9] font-semibold text-sm sm:text-base shadow-md border border-[#D4AF37]/50 transition">
+                회신 제출하기 ✦
+              </button>
+            </form>
+
+            <!-- 제출 완료 확인 티켓 -->
+            <div id="rsvpTicket" class="hidden mt-6 rounded-xl bg-gradient-to-br from-[#5A0F1C] to-[#7A1626] text-[#FAF6F0] p-5 border border-[#D4AF37] shadow-inner">
+              <div class="flex items-center justify-between border-b border-[#D4AF37]/35 pb-3 mb-3">
+                <div>
+                  <span class="font-serif-en text-[11px] tracking-[0.25em] text-[#F3E5AB] uppercase">RSVP Confirmed</span>
+                  <h3 class="font-serif-kr text-base font-bold text-white">회신이 정상 접수되었습니다</h3>
+                </div>
+                <span id="ticketStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#D4AF37] text-[#3B0811]">참석</span>
+              </div>
+              <div class="text-xs sm:text-sm space-y-1 text-[#F8EFE6]">
+                <p><span class="text-[#F3E5AB]/80">응답자:</span> <strong id="ticketPerson"></strong></p>
+                <p id="ticketNoteRow" class="hidden"><span class="text-[#F3E5AB]/80">하고싶은말:</span> <span id="ticketNote"></span></p>
+                <p class="text-[11px] text-[#F3E5AB]/70 pt-1" id="ticketTime"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 일정 및 초대장 편집 탭 (관리자 전용) ==================== -->
+    <section id="viewEdit" class="hidden max-w-2xl mx-auto">
+      <div class="bg-[#FAF6F0] rounded-2xl gold-frame p-6 sm:p-9">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-[#D7C9B8]">
+          <div>
+            <span class="text-xs font-semibold text-[#8B1E2F] uppercase tracking-wider">Admin Editor</span>
+            <h2 class="font-serif-kr text-xl sm:text-2xl font-bold text-[#4A0B16]">초대장 & 미확정 일정 편집</h2>
+          </div>
+          <button onclick="lockAdmin()" class="text-xs px-3 py-1.5 rounded-lg bg-[#4A0B16] text-[#F3E5AB] hover:opacity-90">
+            🔒 관리자 잠금
+          </button>
+        </div>
+
+        <form id="editForm" onsubmit="saveEventConfig(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#4A0B16] mb-1">행사 제목</label>
+            <input id="editTitle" type="text" required
+              class="w-full px-3.5 py-2.5 rounded-lg border border-[#D7C9B8] bg-white text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#4A0B16] mb-1">초대 인사말</label>
+            <textarea id="editMessage" rows="4" required
+              class="w-full px-3.5 py-2.5 rounded-lg border border-[#D7C9B8] bg-white text-sm"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-semibold text-[#4A0B16]">일시 안내 문구</label>
+                <label class="inline-flex items-center gap-1 text-xs text-[#8B1E2F] cursor-pointer">
+                  <input id="editDateTbd" type="checkbox" class="accent-[#8B1E2F]" />
+                  <span>미확정(TBD) 뱃지 표시</span>
+                </label>
+              </div>
+              <input id="editDate" type="text" required
+                class="w-full px-3.5 py-2.5 rounded-lg border border-[#D7C9B8] bg-white text-sm" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-semibold text-[#4A0B16]">장소 안내 문구</label>
+                <label class="inline-flex items-center gap-1 text-xs text-[#8B1E2F] cursor-pointer">
+                  <input id="editLocTbd" type="checkbox" class="accent-[#8B1E2F]" />
+                  <span>미확정(TBD) 뱃지 표시</span>
+                </label>
+              </div>
+              <input id="editLocation" type="text" required
+                class="w-full px-3.5 py-2.5 rounded-lg border border-[#D7C9B8] bg-white text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#4A0B16] mb-1">드레스코드 / 준비물</label>
+              <input id="editDress" type="text"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-[#D7C9B8] bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#4A0B16] mb-1">회신 마감 기한 안내</label>
+              <input id="editDeadline" type="text"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-[#D7C9B8] bg-white text-sm" />
+            </div>
+          </div>
+
+          <!-- 세부 프로그램 동적 리스트 -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-semibold text-[#4A0B16]">세부 프로그램 (자유 추가/수정)</label>
+              <button type="button" onclick="addProgramRow()"
+                class="text-xs px-2.5 py-1 rounded-md bg-[#8B1E2F] text-white hover:bg-[#6E1423]">
+                + 순서 추가
+              </button>
+            </div>
+            <div id="editProgramContainer" class="space-y-2"></div>
+          </div>
+
+          <div class="pt-3 flex items-center gap-3">
+            <button type="submit"
+              class="flex-1 py-3 rounded-xl bg-[#8B1E2F] hover:bg-[#6E1423] text-white font-semibold text-sm shadow transition">
+              변경사항 저장 및 초대장 반영
+            </button>
+          </div>
+        </form>
+
+        <!-- 관리자 비밀번호 변경 -->
+        <div class="mt-8 pt-6 border-t border-[#D7C9B8]">
+          <h3 class="text-xs font-bold text-[#4A0B16] uppercase tracking-wider mb-2">관리자 비밀번호 변경</h3>
+          <div class="flex gap-2">
+            <input id="newAdminPw" type="password" placeholder="새 비밀번호 입력"
+              class="flex-1 px-3 py-2 rounded-lg border border-[#D7C9B8] bg-white text-sm" />
+            <button type="button" onclick="changeAdminPassword()"
+              class="px-4 py-2 rounded-lg bg-[#4A0B16] text-[#F3E5AB] text-xs font-semibold hover:opacity-90">
+              변경
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 신청자 현황 대시보드 (관리자 전용) ==================== -->
+    <section id="viewAdmin" class="hidden max-w-4xl mx-auto">
+      <div class="bg-[#FAF6F0] rounded-2xl gold-frame p-6 sm:p-9">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-[#D7C9B8]">
+          <div>
+            <span class="text-xs font-semibold text-[#8B1E2F] uppercase tracking-wider">RSVP Dashboard</span>
+            <h2 class="font-serif-kr text-xl sm:text-2xl font-bold text-[#4A0B16]">본부 행사 신청자 현황</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="copyInviteNotice()"
+              class="px-3 py-1.5 rounded-lg border border-[#8B1E2F] text-[#8B1E2F] hover:bg-[#8B1E2F]/10 text-xs font-semibold transition">
+              📋 공지 문구 복사
+            </button>
+            <button onclick="exportCsv()"
+              class="px-3 py-1.5 rounded-lg bg-[#8B1E2F] text-white hover:bg-[#6E1423] text-xs font-semibold transition">
+              📥 엑셀(CSV) 다운로드
+            </button>
+            <button onclick="lockAdmin()"
+              class="px-3 py-1.5 rounded-lg bg-[#4A0B16] text-[#F3E5AB] hover:opacity-90 text-xs font-semibold transition">
+              🔒 잠금
+            </button>
+          </div>
+        </div>
+
+        <!-- 요약 카드 -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
+          <div class="bg-white rounded-xl p-4 border border-[#D7C9B8] text-center">
+            <p class="text-xs text-[#795548]">전체 회신</p>
+            <p id="statTotal" class="text-2xl font-bold text-[#4A0B16] mt-1">0명</p>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-[#8B1E2F]/40 text-center">
+            <p class="text-xs text-[#8B1E2F] font-semibold">참석</p>
+            <p id="statYes" class="text-2xl font-bold text-[#8B1E2F] mt-1">0명</p>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-[#D7C9B8] text-center">
+            <p class="text-xs text-[#5D4037]">불참</p>
+            <p id="statNo" class="text-2xl font-bold text-[#5D4037] mt-1">0명</p>
+          </div>
+        </div>
+
+        <!-- 검색 및 필터 -->
+        <div class="flex flex-col sm:flex-row gap-2.5 mb-4">
+          <div class="flex gap-1.5">
+            <button onclick="setFilter('ALL')" id="filterAll" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#8B1E2F] text-white">전체</button>
+            <button onclick="setFilter('참석')" id="filterYes" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#D7C9B8] text-[#4E342E]">참석</button>
+            <button onclick="setFilter('불참')" id="filterNo" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#D7C9B8] text-[#4E342E]">불참</button>
+          </div>
+          <input id="searchInput" type="text" oninput="renderAdminTable()" placeholder="팀명, 성함 또는 하고싶은말 검색..."
+            class="flex-1 px-3.5 py-1.5 rounded-lg border border-[#D7C9B8] bg-white text-sm" />
+        </div>
+
+        <!-- 테이블 -->
+        <div class="overflow-x-auto bg-white rounded-xl border border-[#D7C9B8]">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-[#6E1423] text-[#FAF6F0] text-xs">
+                <th class="py-3 px-3.5 font-semibold">상태</th>
+                <th class="py-3 px-3.5 font-semibold">팀명</th>
+                <th class="py-3 px-3.5 font-semibold">성함</th>
+                <th class="py-3 px-3.5 font-semibold">하고싶은말</th>
+                <th class="py-3 px-3.5 font-semibold">회신일시</th>
+                <th class="py-3 px-3.5 text-center font-semibold">관리</th>
+              </tr>
+            </thead>
+            <tbody id="rsvpTableBody" class="divide-y divide-[#EFE6D8]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 관리자 비밀번호 인증 모달 -->
+  <div id="adminAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-[#FAF6F0] rounded-2xl border-2 border-[#D4AF37] max-w-sm w-full p-6 shadow-2xl">
+      <div class="text-center mb-4">
+        <div class="w-12 h-12 rounded-full bg-[#6E1423] text-[#D4AF37] flex items-center justify-center mx-auto mb-2.5 text-lg border border-[#D4AF37]">
+          🔒
+        </div>
+        <h3 class="font-serif-kr text-lg font-bold text-[#4A0B16]">관리자 전용 메뉴</h3>
+        <p class="text-xs text-[#6E473B] mt-1">일정 편집 및 신청자 현황은 관리자만 열람할 수 있습니다.<br/>(초기 비밀번호: <strong>1225</strong>)</p>
+      </div>
+      <form onsubmit="verifyAdminPassword(event)" class="space-y-3">
+        <input id="adminPwInput" type="password" placeholder="관리자 비밀번호 입력" required
+          class="w-full px-3.5 py-2.5 rounded-lg border border-[#C5A059] bg-white text-center text-sm tracking-widest focus:outline-none focus:border-[#8B1E2F]" />
+        <p id="adminPwError" class="hidden text-xs text-red-700 text-center font-medium">비밀번호가 일치하지 않습니다.</p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeAuthModal()"
+            class="flex-1 py-2.5 rounded-lg border border-[#D7C9B8] text-xs font-semibold text-[#5D4037] hover:bg-black/5">
+            취소
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-lg bg-[#8B1E2F] text-white text-xs font-semibold hover:bg-[#6E1423]">
+            확인
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-[#3B0811] text-[#F3E5AB] border border-[#D4AF37] text-xs sm:text-sm shadow-xl"></div>
+
+  <script>
+    const STORAGE_KEY_CONFIG = 'xmas_dept_event_config_v4';
+    const STORAGE_KEY_RSVPS = 'xmas_dept_event_rsvps_v4';
+    const STORAGE_KEY_PW = 'xmas_dept_admin_pw_v4';
+
+    const DEFAULT_CONFIG = {
+      title: '2026 본부 송년 & 크리스마스 파티',
+      message: '한 해 동안 수고 많으셨던 본부 구성원 여러분을 모시고\n따뜻한 연말과 크리스마스의 즐거움을 함께 나누고자 합니다.\n세부 일정은 여러분의 회신을 바탕으로 최종 확정될 예정이오니\n편하게 참석 여부를 알려주세요.',
+      dateText: '추후 공지 (12월 중 조율 예정)',
+      dateTbd: true,
+      locationText: '추후 안내 예정',
+      locationTbd: true,
+      dressCode: '레드 또는 그린 포인트 아이템 (선택)',
+      deadline: '추후 별도 안내 시까지',
+      programs: [
+        { time: '1부', desc: '오프닝 & 본부장님 연말 인사' },
+        { time: '2부', desc: '저녁 만찬 및 팀별 네트워킹' },
+        { time: '3부', desc: '크리스마스 럭키드로우 & 선물 교환' }
+      ]
+    };
+
+    let eventConfig = loadConfig();
+    let rsvpList = loadRsvps();
+    let isAdminAuthenticated = false;
+    let pendingTargetTab = null;
+    let currentFilter = 'ALL';
+    let isEnvelopeOpening = false;
+
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_CONFIG);
+        return saved ? { ...DEFAULT_CONFIG, ...JSON.parse(saved) } : { ...DEFAULT_CONFIG };
+      } catch (e) {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
+
+    function loadRsvps() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_RSVPS);
+        return saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function getAdminPassword() {
+      return localStorage.getItem(STORAGE_KEY_PW) || '1225';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    /* 눈송이 생성 */
+    function initSnow() {
+      const container = document.getElementById('snowContainer');
+      const flakes = ['❄', '❅', '✦', '•'];
+      for (let i = 0; i < 26; i++) {
+        const span = document.createElement('span');
+        span.className = 'snowflake';
+        span.textContent = flakes[i % flakes.length];
+        span.style.left = Math.random() * 100 + 'vw';
+        span.style.fontSize = (8 + Math.random() * 10) + 'px';
+        span.style.animationDuration = (9 + Math.random() * 12) + 's';
+        span.style.animationDelay = (-Math.random() * 15) + 's';
+        container.appendChild(span);
+      }
+    }
+
+    /* 충돌 없는 순차적 봉투 개봉 & 편지지 인출 애니메이션 */
+    function openEnvelope() {
+      if (isEnvelopeOpening) return;
+      isEnvelopeOpening = true;
+
+      const seal = document.getElementById('waxSeal');
+      const flap = document.getElementById('envelopeFlap');
+      const letter = document.getElementById('letterSheet');
+      const stage = document.getElementById('envelopeStage');
+      const cardWrapper = document.getElementById('invitationCardWrapper');
+
+      // 1단계 (0.0s): 금박 실링 해제
+      seal.classList.add('broken');
+
+      // 2단계 (0.3s): 봉투 덮개 개봉 시작
+      setTimeout(() => {
+        flap.classList.add('open');
+      }, 300);
+
+      // 3단계 (1.35s): 덮개가 완전히 젖혀진 후 z-index를 편지지 뒤(2)로 전환하고 편지지 인출 시작
+      setTimeout(() => {
+        flap.classList.add('behind-letter');
+        letter.classList.add('pull-out');
+      }, 1350);
+
+      // 4단계 (2.75s): 편지지가 충분히 올라온 뒤 초대장 본문 카드로 자연스럽게 전환
+      setTimeout(() => {
+        stage.classList.add('fading-out');
+        setTimeout(() => {
+          stage.classList.add('hidden');
+          cardWrapper.classList.remove('hidden');
+          requestAnimationFrame(() => {
+            cardWrapper.classList.add('visible');
+          });
+          isEnvelopeOpening = false;
+        }, 650);
+      }, 2750);
+    }
+
+    function closeEnvelope() {
+      const seal = document.getElementById('waxSeal');
+      const flap = document.getElementById('envelopeFlap');
+      const letter = document.getElementById('letterSheet');
+      const stage = document.getElementById('envelopeStage');
+      const cardWrapper = document.getElementById('invitationCardWrapper');
+
+      cardWrapper.classList.remove('visible');
+      cardWrapper.classList.add('hidden');
+
+      seal.classList.remove('broken');
+      flap.classList.remove('open', 'behind-letter');
+      letter.classList.remove('pull-out');
+      stage.classList.remove('hidden', 'fading-out');
+      isEnvelopeOpening = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* 초대장 화면 렌더링 */
+    function renderInvitation() {
+      document.getElementById('previewTitle').textContent = eventConfig.title;
+      document.getElementById('previewDate').textContent = '일시: ' + eventConfig.dateText;
+      document.getElementById('previewLocation').textContent = '장소: ' + eventConfig.locationText;
+
+      document.getElementById('dispTitle').textContent = eventConfig.title;
+      document.getElementById('dispMessage').textContent = eventConfig.message;
+      document.getElementById('dispDate').textContent = eventConfig.dateText;
+      document.getElementById('dispLocation').textContent = eventConfig.locationText;
+      document.getElementById('dispDress').textContent = eventConfig.dressCode || '자유 복장';
+      document.getElementById('dispDeadline').textContent = eventConfig.deadline || '추후 공지';
+
+      document.getElementById('badgeDateTbd').classList.toggle('hidden', !eventConfig.dateTbd);
+      document.getElementById('badgeLocTbd').classList.toggle('hidden', !eventConfig.locationTbd);
+
+      const progList = document.getElementById('dispProgramList');
+      progList.innerHTML = '';
+      (eventConfig.programs || []).forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-2.5 bg-[#FAF6F0] px-3 py-2 rounded-lg border border-[#EFE6D8]';
+        li.innerHTML = `
+          <span class="font-semibold text-[#8B1E2F] shrink-0 min-w-[48px]">${escapeHtml(item.time)}</span>
+          <span class="text-[#3E2723]">${escapeHtml(item.desc)}</span>
+        `;
+        progList.appendChild(li);
+      });
+    }
+
+    /* RSVP 제출 */
+    function submitRsvp(e) {
+      e.preventDefault();
+      const attendance = document.querySelector('input[name="attendance"]:checked').value;
+      const team = document.getElementById('inputTeam').value.trim();
+      const name = document.getElementById('inputName').value.trim();
+      const note = document.getElementById('inputNote').value.trim();
+
+      if (!team || !name) {
+        showToast('팀명과 성함을 모두 입력해 주세요.');
+        return;
+      }
+
+      const now = new Date();
+      const timestamp = now.toLocaleString('ko-KR', {
+        month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+      });
+
+      const existingIdx = rsvpList.findIndex(r => r.team === team && r.name === name);
+      const record = {
+        id: existingIdx >= 0 ? rsvpList[existingIdx].id : Date.now(),
+        attendance,
+        team,
+        name,
+        note,
+        updatedAt: timestamp
+      };
+
+      if (existingIdx >= 0) {
+        rsvpList[existingIdx] = record;
+        showToast('기존 회신 내역이 업데이트되었습니다.');
+      } else {
+        rsvpList.unshift(record);
+        showToast('참석 여부가 정상적으로 제출되었습니다.');
+      }
+
+      localStorage.setItem(STORAGE_KEY_RSVPS, JSON.stringify(rsvpList));
+
+      // 확인증 표시
+      const ticket = document.getElementById('rsvpTicket');
+      const badge = document.getElementById('ticketStatusBadge');
+      badge.textContent = attendance;
+      badge.className = attendance === '참석'
+        ? 'px-3 py-1 rounded-full text-xs font-bold bg-[#D4AF37] text-[#3B0811]'
+        : 'px-3 py-1 rounded-full text-xs font-bold bg-[#EFE6D8] text-[#4E342E]';
+
+      document.getElementById('ticketPerson').textContent = `${team} · ${name}`;
+      if (note) {
+        document.getElementById('ticketNote').textContent = note;
+        document.getElementById('ticketNoteRow').classList.remove('hidden');
+      } else {
+        document.getElementById('ticketNoteRow').classList.add('hidden');
+      }
+      document.getElementById('ticketTime').textContent = `접수 일시: ${timestamp}`;
+      ticket.classList.remove('hidden');
+    }
+
+    /* 히든 관리자 트리거 (좌측 상단 문구 3회 연속 클릭 또는 ?admin 접속) */
+    let hiddenClickCount = 0;
+    let hiddenClickTimer = null;
+
+    function handleHiddenAdminTrigger() {
+      if (isAdminAuthenticated) return;
+      hiddenClickCount++;
+      clearTimeout(hiddenClickTimer);
+      hiddenClickTimer = setTimeout(() => { hiddenClickCount = 0; }, 1200);
+      if (hiddenClickCount >= 3) {
+        hiddenClickCount = 0;
+        openAuthModal('admin');
+      }
+    }
+
+    function openAuthModal(targetTab = 'admin') {
+      pendingTargetTab = targetTab;
+      document.getElementById('adminPwInput').value = '';
+      document.getElementById('adminPwError').classList.add('hidden');
+      const modal = document.getElementById('adminAuthModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('adminPwInput').focus(), 50);
+    }
+
+    /* 탭 및 관리자 인증 */
+    function switchTab(tab) {
+      if ((tab === 'edit' || tab === 'admin') && !isAdminAuthenticated) {
+        openAuthModal(tab);
+        return;
+      }
+
+      ['viewInvite', 'viewEdit', 'viewAdmin'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+
+      const activeBtnClass = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-[#D4AF37] text-[#3B0811] shadow';
+      const inactiveBtnClass = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-[#F3E5AB]/90 hover:text-white';
+
+      document.getElementById('tabInvite').className = tab === 'invite' ? activeBtnClass : inactiveBtnClass;
+      document.getElementById('tabEdit').className = tab === 'edit' ? activeBtnClass : inactiveBtnClass;
+      document.getElementById('tabAdmin').className = tab === 'admin' ? activeBtnClass : inactiveBtnClass;
+
+      if (tab === 'invite') {
+        document.getElementById('viewInvite').classList.remove('hidden');
+      } else if (tab === 'edit') {
+        populateEditForm();
+        document.getElementById('viewEdit').classList.remove('hidden');
+      } else if (tab === 'admin') {
+        renderAdminTable();
+        document.getElementById('viewAdmin').classList.remove('hidden');
+      }
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('adminAuthModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingTargetTab = null;
+    }
+
+    function verifyAdminPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminPwInput').value;
+      if (input === getAdminPassword()) {
+        isAdminAuthenticated = true;
+        const nav = document.getElementById('adminNav');
+        nav.classList.remove('hidden');
+        nav.classList.add('flex');
+        const target = pendingTargetTab || 'admin';
+        closeAuthModal();
+        switchTab(target);
+        showToast('관리자 인증이 완료되었습니다.');
+      } else {
+        document.getElementById('adminPwError').classList.remove('hidden');
+      }
+    }
+
+    function lockAdmin() {
+      isAdminAuthenticated = false;
+      const nav = document.getElementById('adminNav');
+      nav.classList.add('hidden');
+      nav.classList.remove('flex');
+      switchTab('invite');
+      showToast('관리자 메뉴가 숨김 및 잠금 처리되었습니다.');
+    }
+
+    function changeAdminPassword() {
+      const newPw = document.getElementById('newAdminPw').value.trim();
+      if (newPw.length < 4) {
+        showToast('비밀번호는 4자리 이상으로 설정해 주세요.');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_PW, newPw);
+      document.getElementById('newAdminPw').value = '';
+      showToast('관리자 비밀번호가 변경되었습니다.');
+    }
+
+    /* 일정 편집 폼 */
+    function populateEditForm() {
+      document.getElementById('editTitle').value = eventConfig.title;
+      document.getElementById('editMessage').value = eventConfig.message;
+      document.getElementById('editDate').value = eventConfig.dateText;
+      document.getElementById('editDateTbd').checked = !!eventConfig.dateTbd;
+      document.getElementById('editLocation').value = eventConfig.locationText;
+      document.getElementById('editLocTbd').checked = !!eventConfig.locationTbd;
+      document.getElementById('editDress').value = eventConfig.dressCode || '';
+      document.getElementById('editDeadline').value = eventConfig.deadline || '';
+
+      const container = document.getElementById('editProgramContainer');
+      container.innerHTML = '';
+      (eventConfig.programs || []).forEach(p => addProgramRow(p.time, p.desc));
+    }
+
+    function addProgramRow(time = '', desc = '') {
+      const container = document.getElementById('editProgramContainer');
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2 program-row';
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(time)}" placeholder="순서/시간"
+          class="w-24 px-2.5 py-2 rounded-lg border border-[#D7C9B8] bg-white text-xs sm:text-sm prog-time" />
+        <input type="text" value="${escapeHtml(desc)}" placeholder="프로그램 내용"
+          class="flex-1 px-3 py-2 rounded-lg border border-[#D7C9B8] bg-white text-xs sm:text-sm prog-desc" />
+        <button type="button" onclick="this.parentElement.remove()"
+          class="px-2.5 py-2 rounded-lg text-xs text-red-700 hover:bg-red-50">삭제</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function saveEventConfig(e) {
+      e.preventDefault();
+      const rows = document.querySelectorAll('.program-row');
+      const programs = [];
+      rows.forEach(r => {
+        const time = r.querySelector('.prog-time').value.trim();
+        const desc = r.querySelector('.prog-desc').value.trim();
+        if (time || desc) programs.push({ time: time || '-', desc });
+      });
+
+      eventConfig = {
+        title: document.getElementById('editTitle').value.trim(),
+        message: document.getElementById('editMessage').value.trim(),
+        dateText: document.getElementById('editDate').value.trim(),
+        dateTbd: document.getElementById('editDateTbd').checked,
+        locationText: document.getElementById('editLocation').value.trim(),
+        locationTbd: document.getElementById('editLocTbd').checked,
+        dressCode: document.getElementById('editDress').value.trim(),
+        deadline: document.getElementById('editDeadline').value.trim(),
+        programs
+      };
+
+      localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(eventConfig));
+      renderInvitation();
+      showToast('초대장 정보가 저장되었습니다.');
+      switchTab('invite');
+    }
+
+    /* 신청자 현황 대시보드 */
+    function setFilter(f) {
+      currentFilter = f;
+      const btns = {
+        ALL: document.getElementById('filterAll'),
+        '참석': document.getElementById('filterYes'),
+        '불참': document.getElementById('filterNo')
+      };
+      Object.entries(btns).forEach(([key, btn]) => {
+        btn.className = key === f
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#8B1E2F] text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#D7C9B8] text-[#4E342E]';
+      });
+      renderAdminTable();
+    }
+
+    function renderAdminTable() {
+      const total = rsvpList.length;
+      const yesCount = rsvpList.filter(r => r.attendance === '참석').length;
+      const noCount = rsvpList.filter(r => r.attendance === '불참').length;
+
+      document.getElementById('statTotal').textContent = `${total}명`;
+      document.getElementById('statYes').textContent = `${yesCount}명`;
+      document.getElementById('statNo').textContent = `${noCount}명`;
+
+      const keyword = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = rsvpList.filter(r => {
+        const matchFilter = currentFilter === 'ALL' || r.attendance === currentFilter;
+        const matchSearch = !keyword ||
+          r.team.toLowerCase().includes(keyword) ||
+          r.name.toLowerCase().includes(keyword) ||
+          (r.note && r.note.toLowerCase().includes(keyword));
+        return matchFilter && matchSearch;
+      });
+
+      const tbody = document.getElementById('rsvpTableBody');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 text-center text-xs text-[#795548]">
+              조건에 해당하는 회신 내역이 없습니다.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#FAF6F0]/70 transition';
+        const badgeHtml = item.attendance === '참석'
+          ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#8B1E2F]/15 text-[#8B1E2F]">참석</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-stone-200 text-stone-700">불참</span>';
+
+        tr.innerHTML = `
+          <td class="py-3 px-3.5">${badgeHtml}</td>
+          <td class="py-3 px-3.5 font-medium text-[#2C1810]">${escapeHtml(item.team)}</td>
+          <td class="py-3 px-3.5 font-semibold text-[#4A0B16]">${escapeHtml(item.name)}</td>
+          <td class="py-3 px-3.5 text-[#5D4037] max-w-xs break-words">${escapeHtml(item.note || '-')}</td>
+          <td class="py-3 px-3.5 text-xs text-[#795548]">${escapeHtml(item.updatedAt || '-')}</td>
+          <td class="py-3 px-3.5 text-center">
+            <button onclick="deleteRsvp(${item.id})" class="text-xs text-red-700 hover:underline">삭제</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function deleteRsvp(id) {
+      rsvpList = rsvpList.filter(r => r.id !== id);
+      localStorage.setItem(STORAGE_KEY_RSVPS, JSON.stringify(rsvpList));
+      renderAdminTable();
+      showToast('해당 응답이 삭제되었습니다.');
+    }
+
+    function copyInviteNotice() {
+      const text = `[${eventConfig.title}]\n• 일시: ${eventConfig.dateText}\n• 장소: ${eventConfig.locationText}\n• 회신 마감: ${eventConfig.deadline}\n\n초대장 페이지에서 참석 여부를 회신해 주세요!`;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('사내 메신저 공유용 공지 문구가 복사되었습니다.');
+      });
+    }
+
+    function exportCsv() {
+      if (rsvpList.length === 0) {
+        showToast('다운로드할 신청자 데이터가 없습니다.');
+        return;
+      }
+      const headers = ['참석여부', '팀명', '성함', '하고싶은말', '회신일시'];
+      const rows = rsvpList.map(r => [
+        r.attendance,
+        r.team,
+        r.name,
+        (r.note || '').replace(/\n/g, ' '),
+        r.updatedAt || ''
+      ]);
+      const csvContent = '\uFEFF' + [headers, ...rows]
+        .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `크리스마스_행사_신청자현황_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('엑셀(CSV) 파일이 다운로드되었습니다.');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    initSnow();
+    renderInvitation();
+    if (new URLSearchParams(window.location.search).has('admin')) {
+      openAuthModal('admin');
+    }
+  </script>
+</body>
+</html>

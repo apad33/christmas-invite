@@ -1,4 +1,4 @@
-html_content = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -684,7 +684,7 @@ html_content = """<!DOCTYPE html>
           🔒
         </div>
         <h3 class="font-serif-kr text-lg font-bold text-[#4A0B16]">관리자 전용 메뉴</h3>
-        <p class="text-xs text-[#6E473B] mt-1 leading-relaxed">일정 편집 및 신청자 현황은 관리자만 열람할 수 있습니다.<br/>(초기 비밀번호: <strong>1225</strong>)</p>
+        <p class="text-xs text-[#6E473B] mt-1 leading-relaxed">일정 편집 및 신청자 현황은 관리자만 열람할 수 있습니다.</p>
       </div>
       <form onsubmit="verifyAdminPassword(event)" class="space-y-3">
         <input id="adminPwInput" type="password" inputmode="numeric" placeholder="관리자 비밀번호 입력" required
@@ -728,7 +728,7 @@ html_content = """<!DOCTYPE html>
 
     const DEFAULT_CONFIG = {
       title: '2026 본부 송년 & 크리스마스 파티',
-      message: '한 해 동안 수고 많으셨던 본부 구성원 여러분을 모시고 따뜻한 연말과 크리스마스의 즐거움을 함께 나누고자 합니다.\\n\\n세부 일정은 여러분의 회신을 바탕으로 최종 확정될 예정이오니 편하게 참석 여부를 알려주세요.',
+      message: '한 해 동안 수고 많으셨던 본부 구성원 여러분을 모시고 따뜻한 연말과 크리스마스의 즐거움을 함께 나누고자 합니다.\n\n세부 일정은 여러분의 회신을 바탕으로 최종 확정될 예정이오니 편하게 참석 여부를 알려주세요.',
       dateText: '추후 공지 (12월 중 조율 예정)',
       dateTbd: true,
       locationText: '추후 안내 예정',
@@ -913,7 +913,7 @@ html_content = """<!DOCTYPE html>
     /* 안전한 키 생성 (팀명_성함 조합으로 동일인 재제출 시 덮어쓰기) */
     function makeSafeKey(team, name) {
       const raw = `${team}_${name}`.trim().toLowerCase();
-      return raw.replace(/[.#$\\[\\]\\/\\s]+/g, '_');
+      return raw.replace(/[.#$\[\]\/\s]+/g, '_');
     }
 
     /* RSVP 실시간 제출 (일반 사용자는 쓰기만 수행) */
@@ -1288,7 +1288,7 @@ html_content = """<!DOCTYPE html>
     }
 
     function copyInviteNotice() {
-      const text = `[${eventConfig.title}]\\n• 일시: ${eventConfig.dateText}\\n• 장소: ${eventConfig.locationText}\\n• 회신 마감: ${eventConfig.deadline}\\n\\n초대장 페이지에서 참석 여부를 회신해 주세요!`;
+      const text = `[${eventConfig.title}]\n• 일시: ${eventConfig.dateText}\n• 장소: ${eventConfig.locationText}\n• 회신 마감: ${eventConfig.deadline}\n\n초대장 페이지에서 참석 여부를 회신해 주세요!`;
       navigator.clipboard.writeText(text).then(() => {
         showToast('사내 메신저 공유용 공지 문구가 복사되었습니다.');
       });
@@ -1304,12 +1304,12 @@ html_content = """<!DOCTYPE html>
         r.attendance,
         r.team,
         r.name,
-        (r.note || '').replace(/\\n/g, ' '),
+        (r.note || '').replace(/\n/g, ' '),
         r.updatedAt || ''
       ]);
-      const csvContent = '\\uFEFF' + [headers, ...rows]
+      const csvContent = '\uFEFF' + [headers, ...rows]
         .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
-        .join('\\n');
+        .join('\n');
 
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -1341,9 +1341,3 @@ html_content = """<!DOCTYPE html>
   </script>
 </body>
 </html>
-"""
-
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print("Generated index.html successfully")

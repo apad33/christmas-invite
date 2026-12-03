@@ -146,6 +146,32 @@
       box-shadow: 0 4px 14px rgba(212, 175, 55, 0.16);
     }
 
+    /* 시안 스타일 공개 한마디 카드 */
+    .holiday-note-card {
+      position: relative;
+      background: #FAF6F0;
+      border: 1.5px solid #D9CCB8;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(74, 11, 22, 0.06);
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .holiday-note-card::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(217, 204, 184, 0.55);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+
+    .holiday-note-card:hover {
+      transform: translateY(-2px);
+      border-color: #C5A059;
+      box-shadow: 0 8px 20px rgba(74, 11, 22, 0.1), 0 0 14px rgba(212, 175, 55, 0.18);
+    }
+
     .rsvp-choice-box {
       transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
     }
@@ -430,7 +456,7 @@
     <section id="viewInvite">
       <!-- 1-A. 편지봉투 스테이지 -->
       <div id="envelopeStage" class="envelope-stage min-h-[calc(100dvh-110px)] py-8 sm:py-14 flex flex-col items-center justify-center">
-        <p class="text-[#F3E5AB] font-serif-kr text-sm sm:text-lg tracking-wide mb-10 sm:mb-12 opacity-95 text-center px-2 leading-relaxed">
+        <p class="text-[#F3E5AB] font-serif-kr text-xs sm:text-base tracking-wide mb-10 sm:mb-12 opacity-95 text-center px-2 leading-relaxed">
           본부 구성원분들께 도착한 크리스마스 초대장입니다
         </p>
 
@@ -620,6 +646,16 @@
               </div>
             </div>
           </div>
+
+          <!-- 공개된 구성원 한마디 보드 (시안 디자인 반영) -->
+          <div id="publicNotesSection" class="hidden mt-8 pt-6 border-t border-[#E6DCD0]">
+            <div class="text-center mb-5">
+              <p class="text-[11px] sm:text-xs tracking-[0.18em] text-[#5D4037] uppercase font-semibold">HOLIDAY MESSAGES</p>
+              <h2 class="font-serif-kr text-lg sm:text-2xl font-bold text-[#2C1810] mt-1">구성원들이 남긴 한마디</h2>
+              <p class="text-xs text-[#6E473B] mt-1.5">관리자 승인을 거친 따뜻한 연말 메시지입니다.</p>
+            </div>
+            <div id="publicNotesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -781,6 +817,7 @@
                 <th class="py-3 px-3.5 font-semibold">팀명</th>
                 <th class="py-3 px-3.5 font-semibold">성함</th>
                 <th class="py-3 px-3.5 font-semibold">하고싶은말</th>
+                <th class="py-3 px-3.5 text-center font-semibold">공개</th>
                 <th class="py-3 px-3.5 font-semibold">회신일시</th>
                 <th class="py-3 px-3.5 text-center font-semibold">관리</th>
               </tr>
@@ -921,6 +958,48 @@
       }, (err) => {
         console.error('Config read error:', err);
         updateSyncBadge('오프라인 모드', false);
+      });
+    }
+
+    function initRealtimePublicNotes() {
+      db.ref('publicNotes').on('value', (snapshot) => {
+        const data = snapshot.val() || {};
+        const notes = Object.entries(data)
+          .map(([key, val]) => ({ key, ...val }))
+          .filter(item => item && item.note && String(item.note).trim() !== '')
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        renderPublicNotes(notes);
+      }, (err) => {
+        console.warn('Public notes read error:', err);
+      });
+    }
+
+    function renderPublicNotes(notes) {
+      const section = document.getElementById('publicNotesSection');
+      const list = document.getElementById('publicNotesList');
+      if (!section || !list) return;
+
+      if (!notes || notes.length === 0) {
+        section.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+
+      section.classList.remove('hidden');
+      list.innerHTML = '';
+      notes.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'holiday-note-card flex flex-col justify-between min-h-[155px] sm:min-h-[175px]';
+        card.innerHTML = `
+          <div class="flex-1 flex items-center justify-center px-5 py-6 text-center">
+            <p class="text-[14px] sm:text-[15px] font-medium text-[#2C1810] leading-[1.7] whitespace-pre-line break-words">“${escapeHtml(item.note)}”</p>
+          </div>
+          <div class="flex items-center justify-between px-4 py-2.5 bg-[#F4ECE0]/85 border-t border-[#DFD2BE] text-xs">
+            <span class="font-medium text-[#3E2723]">${escapeHtml(item.team)} · ${escapeHtml(item.name)}</span>
+            <span class="text-[#2C1810] text-xs">✦</span>
+          </div>
+        `;
+        list.appendChild(card);
       });
     }
 
@@ -1107,17 +1186,33 @@
       });
 
       const key = makeSafeKey(team, name);
-      const record = {
-        attendance,
-        team,
-        name,
-        note,
-        updatedAt: formattedTime,
-        timestamp: Date.now()
-      };
 
       try {
+        const existingSnap = await db.ref(`rsvps/${key}/isPublic`).once('value');
+        const wasPublic = !!existingSnap.val();
+        const isPublic = wasPublic && note.length > 0;
+
+        const record = {
+          attendance,
+          team,
+          name,
+          note,
+          isPublic,
+          updatedAt: formattedTime,
+          timestamp: Date.now()
+        };
+
         await db.ref(`rsvps/${key}`).set(record);
+        if (isPublic) {
+          await db.ref(`publicNotes/${key}`).set({
+            team,
+            name,
+            note,
+            timestamp: record.timestamp
+          });
+        } else {
+          await db.ref(`publicNotes/${key}`).remove();
+        }
         showToast('참석 여부가 실시간으로 접수되었습니다.');
 
         const ticket = document.getElementById('rsvpTicket');
@@ -1390,7 +1485,7 @@
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="6" class="py-10 text-center text-xs text-[#795548]">
+            <td colspan="7" class="py-10 text-center text-xs text-[#795548]">
               조건에 해당하는 회신 내역이 없습니다.
             </td>
           </tr>
@@ -1409,6 +1504,16 @@
           : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-stone-200 text-stone-700">불참</span>';
 
         const safeKeyAttr = escapeHtml(item.key);
+        const hasNote = !!(item.note && String(item.note).trim());
+        const isChecked = hasNote && !!item.isPublic;
+
+        const toggleDesktopHtml = hasNote
+          ? `<label class="inline-flex items-center justify-center gap-1 cursor-pointer select-none">
+               <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleNotePublic('${safeKeyAttr}', this.checked)"
+                 class="w-4 h-4 accent-[#8B1E2F] cursor-pointer" />
+               <span class="text-[11px] font-medium ${isChecked ? 'text-[#8B1E2F]' : 'text-[#8D6E63]'}">${isChecked ? '공개' : '비공개'}</span>
+             </label>`
+          : '<span class="text-[11px] text-stone-400">-</span>';
 
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-[#FAF6F0]/70 transition';
@@ -1417,6 +1522,7 @@
           <td class="py-3 px-3.5 font-medium text-[#2C1810]">${escapeHtml(item.team)}</td>
           <td class="py-3 px-3.5 font-semibold text-[#4A0B16]">${escapeHtml(item.name)}</td>
           <td class="py-3 px-3.5 text-[#5D4037] max-w-xs break-words">${escapeHtml(item.note || '-')}</td>
+          <td class="py-3 px-3.5 text-center">${toggleDesktopHtml}</td>
           <td class="py-3 px-3.5 text-xs text-[#795548]">${escapeHtml(item.updatedAt || '-')}</td>
           <td class="py-3 px-3.5 text-center">
             <button onclick="deleteRsvp('${safeKeyAttr}')" class="text-xs text-red-700 hover:underline">삭제</button>
@@ -1435,16 +1541,56 @@
             </div>
             <button onclick="deleteRsvp('${safeKeyAttr}')" class="text-xs text-red-700 px-2 py-1 rounded hover:bg-red-50">삭제</button>
           </div>
-          ${item.note ? `<p class="text-xs text-[#4E342E] bg-[#FAF6F0] px-3 py-2 rounded-lg leading-relaxed">${escapeHtml(item.note)}</p>` : ''}
+          ${hasNote ? `
+            <div class="bg-[#FAF6F0] px-3 py-2 rounded-lg space-y-2">
+              <p class="text-xs text-[#4E342E] leading-relaxed">${escapeHtml(item.note)}</p>
+              <div class="flex items-center justify-between pt-1.5 border-t border-[#E6DCD0]">
+                <span class="text-[11px] text-[#795548]">초대장 화면 노출 여부</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                  <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleNotePublic('${safeKeyAttr}', this.checked)"
+                    class="w-4 h-4 accent-[#8B1E2F]" />
+                  <span class="text-xs font-semibold ${isChecked ? 'text-[#8B1E2F]' : 'text-[#795548]'}">${isChecked ? '공개중' : '비공개'}</span>
+                </label>
+              </div>
+            </div>
+          ` : ''}
           <p class="text-[11px] text-[#8D6E63] text-right">${escapeHtml(item.updatedAt || '-')}</p>
         `;
         mobileList.appendChild(card);
       });
     }
 
+    async function toggleNotePublic(key, isPublic) {
+      const item = rsvpList.find(r => r.key === key);
+      if (!item || !item.note) {
+        showToast('공개할 메시지 내용이 없습니다.');
+        return;
+      }
+      try {
+        await db.ref(`rsvps/${key}/isPublic`).set(!!isPublic);
+        if (isPublic) {
+          await db.ref(`publicNotes/${key}`).set({
+            team: item.team,
+            name: item.name,
+            note: item.note,
+            timestamp: item.timestamp || Date.now()
+          });
+          showToast(`${item.team} ${item.name}님의 한마디가 공개 설정되었습니다.`);
+        } else {
+          await db.ref(`publicNotes/${key}`).remove();
+          showToast('비공개로 전환되었습니다.');
+        }
+      } catch (err) {
+        console.error('Toggle public note error:', err);
+        showToast('공개 설정 변경 중 오류가 발생했습니다. Firebase 규칙을 확인해 주세요.');
+        renderAdminTable();
+      }
+    }
+
     async function deleteRsvp(key) {
       try {
         await db.ref(`rsvps/${key}`).remove();
+        await db.ref(`publicNotes/${key}`).remove();
         showToast('해당 응답이 삭제되었습니다.');
       } catch (err) {
         showToast('삭제 중 오류가 발생했습니다.');
@@ -1513,6 +1659,7 @@
       db = firebase.database();
       auth.signOut().catch(() => {});
       initRealtimeConfig();
+      initRealtimePublicNotes();
       if (new URLSearchParams(window.location.search).has('admin')) {
         openAuthModal('admin');
       }

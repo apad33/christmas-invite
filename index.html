@@ -160,7 +160,7 @@
     .holiday-note-card::after {
       content: '';
       position: absolute;
-      inset: 4px;
+      inset: 3.5px;
       border: 1px solid rgba(217, 204, 184, 0.55);
       border-radius: 7px;
       pointer-events: none;
@@ -497,7 +497,7 @@
       </div>
 
       <!-- 1-B. 펼쳐진 초대장 & RSVP 회신 카드 -->
-      <div id="invitationCardWrapper" class="hidden invitation-reveal max-w-2xl mx-auto">
+      <div id="invitationCardWrapper" class="hidden invitation-reveal max-w-3xl mx-auto">
         <div class="flex justify-end mb-2.5">
           <button onclick="closeEnvelope()"
             class="text-xs text-[#F3E5AB]/90 active:bg-[#3B0811] bg-[#3B0811]/70 px-3.5 py-2 rounded-full border border-[#D4AF37]/35 transition">
@@ -647,14 +647,14 @@
             </div>
           </div>
 
-          <!-- 공개된 구성원 한마디 보드 (시안 디자인 반영) -->
+          <!-- 공개된 구성원 한마디 보드 (모바일 2열 / PC 3열) -->
           <div id="publicNotesSection" class="hidden mt-8 pt-6 border-t border-[#E6DCD0]">
             <div class="text-center mb-5">
               <p class="text-[11px] sm:text-xs tracking-[0.18em] text-[#5D4037] uppercase font-semibold">HOLIDAY MESSAGES</p>
               <h2 class="font-serif-kr text-lg sm:text-2xl font-bold text-[#2C1810] mt-1">구성원들이 남긴 한마디</h2>
-              <p class="text-xs text-[#6E473B] mt-1.5">따뜻한 연말 메시지입니다.</p>
+              <p class="text-xs text-[#6E473B] mt-1.5">관리자 승인을 거친 따뜻한 연말 메시지입니다.</p>
             </div>
-            <div id="publicNotesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4"></div>
+            <div id="publicNotesList" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5"></div>
           </div>
         </div>
       </div>
@@ -989,14 +989,14 @@
       list.innerHTML = '';
       notes.forEach(item => {
         const card = document.createElement('div');
-        card.className = 'holiday-note-card flex flex-col justify-between min-h-[155px] sm:min-h-[175px]';
+        card.className = 'holiday-note-card flex flex-col justify-between min-h-[125px] sm:min-h-[145px]';
         card.innerHTML = `
-          <div class="flex-1 flex items-center justify-center px-5 py-6 text-center">
-            <p class="text-[14px] sm:text-[15px] font-medium text-[#2C1810] leading-[1.7] whitespace-pre-line break-words">“${escapeHtml(item.note)}”</p>
+          <div class="flex-1 flex items-center justify-center px-2.5 sm:px-3.5 py-3.5 sm:py-4 text-center">
+            <p class="text-[11.5px] sm:text-[13px] font-medium text-[#2C1810] leading-[1.55] whitespace-pre-line break-words">“${escapeHtml(item.note)}”</p>
           </div>
-          <div class="flex items-center justify-between px-4 py-2.5 bg-[#F4ECE0]/85 border-t border-[#DFD2BE] text-xs">
-            <span class="font-medium text-[#3E2723]">${escapeHtml(item.team)} · ${escapeHtml(item.name)}</span>
-            <span class="text-[#2C1810] text-xs">✦</span>
+          <div class="flex items-center justify-between gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-[#F4ECE0]/85 border-t border-[#DFD2BE] text-[10.5px] sm:text-[11px]">
+            <span class="font-medium text-[#3E2723] truncate">${escapeHtml(item.team)} · ${escapeHtml(item.name)}</span>
+            <span class="text-[#2C1810] text-[10px] shrink-0">✦</span>
           </div>
         `;
         list.appendChild(card);

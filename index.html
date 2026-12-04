@@ -1188,31 +1188,16 @@
       const key = makeSafeKey(team, name);
 
       try {
-        const existingSnap = await db.ref(`rsvps/${key}/isPublic`).once('value');
-        const wasPublic = !!existingSnap.val();
-        const isPublic = wasPublic && note.length > 0;
-
         const record = {
           attendance,
           team,
           name,
           note,
-          isPublic,
           updatedAt: formattedTime,
           timestamp: Date.now()
         };
 
-        await db.ref(`rsvps/${key}`).set(record);
-        if (isPublic) {
-          await db.ref(`publicNotes/${key}`).set({
-            team,
-            name,
-            note,
-            timestamp: record.timestamp
-          });
-        } else {
-          await db.ref(`publicNotes/${key}`).remove();
-        }
+        await db.ref(`rsvps/${key}`).update(record);
         showToast('참석 여부가 실시간으로 접수되었습니다.');
 
         const ticket = document.getElementById('rsvpTicket');
